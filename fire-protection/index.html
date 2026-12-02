@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Fire protection job board demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a works manager walking the owner round the wall. Our guess, open to correction.
+   IDEA: the project board on the office wall, each job drawn as its steel members and seals.
+   PICTURE: the board itself, with unit glyphs in green, amber and red.
+   COLOUR and TYPE: Triworks: off-white, ink, Triworks blue; amber waiting, red stopped. Fraunces and Hanken Grotesk.
+   LAYOUT: header, step rail, claim, then the board, catches, Monday number or questions; Back and Next pinned. */
+:root{color-scheme:light dark;
+--bg:light-dark(#FCFCFA,#111318);--ink:light-dark(#14161C,#F1F2F4);--soft:light-dark(#565B64,#B6BAC2);
+--rule:light-dark(#E2E4E0,#2B2F39);--lane:light-dark(#F3F4F2,#181B22);--card:light-dark(#FFFFFF,#1D2029);
+--blue:light-dark(#1F35D6,#8A97FF);--blueSoft:light-dark(#E9ECFD,#20264A);--dark:#14161C;
+--amber:light-dark(#B87A12,#E9B45A);--amberbg:light-dark(#FBF3E3,#2D2416);--red:light-dark(#C0302A,#FF8379);--redbg:light-dark(#FCEBE9,#3A1C1A);--ok:light-dark(#2E7A52,#7CD3A1);--okbg:light-dark(#EAF4EE,#18291F)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;margin:0;line-height:1.08;text-wrap:balance}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.mast{border-bottom:1px solid var(--rule);padding:0 max(4vw,16px);height:64px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.logo{font:700 23px/1 Fraunces,Georgia,serif;color:var(--ink);text-decoration:none}.logo b{color:var(--blue);font-weight:700}
+.mast span{font-size:14px;color:var(--soft);text-align:right}
+.steps{display:flex;gap:6px;padding:14px max(4vw,16px) 0;list-style:none;margin:0;overflow-x:auto}
+.steps button{display:flex;gap:8px;align-items:center;border:0;background:none;color:var(--soft);padding:8px 10px;border-radius:8px;min-height:44px;white-space:nowrap;font-size:15px}
+.steps i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid currentColor;font:500 12px "IBM Plex Mono",monospace}
+.steps button[aria-current=step]{color:var(--ink);font-weight:600}
+.steps button[aria-current=step] i{background:var(--blue);border-color:var(--blue);color:#fff}
+.steps button.done i{background:var(--blueSoft);border-color:var(--blueSoft);color:var(--blue)}
+.head{padding:18px max(4vw,16px) 16px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:end;max-width:1300px}
+.head h1{font-size:clamp(32px,4.6vw,48px)}.head p{margin:0;font-size:17px;max-width:52ch;color:var(--soft)}
+.stage{padding:0 max(4vw,16px)}.sample{font-size:13px;color:var(--soft);margin:0 0 10px}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(205px,1fr);gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
+.lane{scroll-snap-align:start;background:var(--lane);border-radius:12px;padding:10px;min-height:380px}
+.lane h3{font-size:17px;margin:2px 4px 10px;display:flex;justify-content:space-between;gap:6px}
+.lane h3 span{font:500 13px "IBM Plex Mono",monospace;color:var(--soft)}
+.lane.ask{background:var(--amberbg);outline:2px dashed var(--amber);outline-offset:-2px}.lane.ask p{font-size:14px;margin:4px;color:var(--soft)}
+.job{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:10px;padding:10px 11px;margin-bottom:8px;min-height:44px;transition:opacity .2s,border-color .2s}
+.job:hover{border-color:var(--blue)}.job b{display:block;font-size:15px}.job small{display:block;font-size:13px;color:var(--soft)}
+.units{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.u{display:inline-block;color:var(--ok);position:relative;flex:none}
+.u.beam{width:16px;height:18px;border-top:3px solid currentColor;border-bottom:3px solid currentColor}
+.u.beam::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:3px solid currentColor;transform:translateX(-50%)}
+.u.seal{width:16px;height:16px;border:3px solid currentColor;border-radius:50%}
+.u.seal::after{content:"";position:absolute;inset:3px;border-radius:50%;background:currentColor;opacity:.35}
+.u.wait{color:var(--amber)}.u.stop{color:var(--red)}
+.job .why{display:block;margin-top:7px;font-size:13px;font-weight:600;color:var(--red)}
+body.catching .job:not(.hot){opacity:.35}.job.hot{border:2px solid var(--red)}.job.pick{box-shadow:0 0 0 3px var(--blue)}
+.catches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.catch{text-align:left;border:1px solid var(--rule);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 14px;min-height:44px}
+.catch[aria-pressed=true]{border-color:var(--red);background:var(--redbg)}.catch h3{font-size:20px;margin-bottom:4px}.catch p{margin:0;font-size:14px;color:var(--soft)}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--bg);border-left:1px solid var(--rule);box-shadow:-12px 0 40px rgba(0,0,0,.12);transform:translateX(105%);transition:transform .25s ease-out;z-index:20;overflow-y:auto;padding:20px 22px 100px}
+.drawer.open{transform:none}.drawer h2{font-size:28px;margin:6px 0 2px}.drawer .meta{color:var(--soft);margin:0 0 16px;font-size:15px}
+.close{float:right;border:0;background:var(--lane);color:var(--ink);border-radius:8px;min-height:44px;padding:0 14px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.row em{font-style:normal;font-size:13px;font-weight:600}.row em.stop{color:var(--red)}.row em.wait{color:var(--amber)}.row em.ok{color:var(--ok)}
+.drawer h3{font-size:19px;margin:22px 0 6px}
+.check{display:flex;gap:10px;padding:7px 0;font-size:15px}
+.check span:first-child{flex:none;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700;background:var(--ok)}
+.check.no span:first-child{background:var(--red)}
+.fix{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--redbg);font-size:15px}
+.numbers{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:24px;max-width:1300px}
+.big{background:var(--dark);color:#fff;border-radius:14px;padding:22px 24px;display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+.big .v{font:600 clamp(72px,11vw,124px)/.9 Fraunces,Georgia,serif}.big .l{font:600 20px Fraunces,Georgia,serif;color:#C9CDD4}
+.big ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:15px;color:#C9CDD4}.big ul b{font:600 22px Fraunces,Georgia,serif;color:#fff;margin-right:6px}
+.fig{position:relative;min-height:320px;background:var(--lane);border-radius:14px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.turn{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;max-width:1100px}
+.qs{margin:0;padding:0;list-style:none;display:grid;gap:14px;counter-reset:q}
+.qs li{counter-increment:q;display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;font-size:19px;line-height:1.35}
+.qs li::before{content:counter(q);font:600 30px/1 Fraunces,Georgia,serif;color:var(--blue)}
+.offer{background:var(--blueSoft);border-radius:14px;padding:20px 22px}.offer h2{font-size:26px;margin-bottom:8px}.offer p{margin:0 0 10px;color:var(--soft)}
+.cta{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:6px;border:0;background:#1F35D6;color:#fff;font-weight:600;font-size:17px}
+.reveal{margin-top:12px;font-size:15px;color:var(--ink)!important}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px max(4vw,16px);z-index:10}
+.bar button{min-height:48px;padding:0 20px;border-radius:6px;font-weight:600;font-size:16px}
+.back{background:var(--card);color:var(--ink);border:1px solid var(--rule)}.next{background:#1F35D6;color:#fff;border:0}.bar button[disabled]{visibility:hidden}
+.foot{padding:28px max(4vw,16px) 0;font-size:13px;color:var(--soft);max-width:900px}
+[hidden]{display:none!important}
+@media(max-width:820px){.head,.numbers,.turn{grid-template-columns:minmax(0,1fr)}.catches{grid-template-columns:minmax(0,1fr)}.steps span.t{display:none}.steps button[aria-current=step] span.t{display:inline}.mast span{display:none}}
+@media(max-width:600px){.drawer{top:auto;width:100%;max-height:82vh;border-radius:16px 16px 0 0;transform:translateY(105%)}.drawer.open{transform:none}}
+@media(prefers-reduced-motion:reduce){.drawer,.job{transition:none}}
+</style>
+</head>
+<body>
+<header class="mast"><a class="logo" href="https://triworksb2b.com"><b>Tri</b>works</a><span id="for"></span></header>
+<ol class="steps" id="steps"></ol>
+<section class="head"><h1 id="h"></h1><p id="sub"></p></section>
+<main class="stage">
+  <div id="boardWrap">
+    <div class="catches" id="catchList" hidden></div>
+    <p class="sample">Sample projects and names. Tap any project to open it.</p>
+    <div class="board" id="jobBoard"></div>
+  </div>
+  <div id="numWrap" hidden>
+    <div class="numbers">
+      <div class="big"><div><div class="v" id="bigV"></div><div class="l" id="bigL"></div></div><ul id="smallNums"></ul></div>
+      <div class="fig" role="img" id="figLabel"><svg id="chart"></svg></div>
+    </div>
+    <p class="sample" style="margin-top:10px">Sample figures. Yours come straight off the board.</p>
+  </div>
+  <div id="turnWrap" hidden>
+    <div class="turn">
+      <ol class="qs" id="qs"></ol>
+      <div class="offer">
+        <h2>20 minutes, at your place</h2>
+        <p>We bring this, you tell us what's wrong with it. Then we show you a version built around your real projects.</p>
+        <p>No big software contract. We build on tools you already use where we can.</p>
+        <button class="cta" id="cta">Book the 20 minutes</button>
+        <p class="reveal" id="reveal" hidden aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+  <p class="foot" id="foot"></p>
+</main>
+<aside class="drawer" id="drawer" aria-label="Project detail" aria-hidden="true"></aside>
+<nav class="bar"><button class="back" id="back">Back</button><button class="next" id="next">Next</button></nav>
+<script>
+{
+const D={
+ forWho:"A demo for a passive fire protection contractor",
+ bigLabel:"of areas signed off first time",
+ chartTitle:"Areas inspected each week",goodLabel:"Signed off first time",badLabel:"Needed a return visit",
+ reveal:"Reply to Michael or Phil at Triworks, or pick a time at triworksb2b.com/contact.",
+ foot:"Built by Triworks on the job board we run for a joinery workshop in the South East. Every project, name and number on this page is made up.",
+ steps:[
+  {id:"board",t:"Every project",h:"Every project. One board.",sub:"Survey to final account on one screen. Each project shows its steel and its seals. Green is on track. Red needs you.",next:"See what it catches"},
+  {id:"catches",t:"Caught early",h:"Caught a week out. Not on site.",sub:"Three projects this week that would have gone wrong. Tap one to see it on the board.",next:"See your Monday number"},
+  {id:"numbers",t:"Monday number",h:"One number every Monday.",sub:"How many areas passed inspection first time. If it drops, you know before the main contractor rings.",next:"Your turn"},
+  {id:"your-turn",t:"Your turn",h:"Where have we got it wrong?",sub:"This is our guess from the outside. Three questions would put it right.",next:""}
+ ],
+ stages:[
+  {k:"svy",n:"Survey and quantities"},{k:"prg",n:"Programmed"},{k:"site",n:"On site"},
+  {k:"q",n:"Inspection",ask:"As you go, or at the end? We couldn't tell how the evidence for each project certificate comes together."},
+  {k:"cert",n:"Certificate and handover"},{k:"inv",n:"Final account"}
+ ],
+ jobs:[
+  {id:"3120",c:"Hollins Road Primary",a:"NR6",s:"svy",note:"Survey Wed",type:"seal",w:8},
+  {id:"3118",c:"Quayside Offices",a:"NE1",s:"svy",note:"Drawings in",type:"beam",w:7},
+  {id:"3117",c:"Kingsmead Unit 4",a:"RG24",s:"prg",note:"Coat 1 Tue",type:"beam",w:6,wait:"all",why:"Tuesday's forecast is out of limits",catch:0},
+  {id:"3115",c:"Aldgate Point",a:"E1",s:"prg",note:"Starts Mon",type:"seal",w:10},
+  {id:"3112",c:"Station Quarter, Block B",a:"CF10",s:"site",note:"Level 3 seals",type:"seal",w:12,wait:[7,8,9,10,11,12],why:"6 seals with no photo",catch:2},
+  {id:"3109",c:"Riverside Medical Centre",a:"CB4",s:"site",note:"Top seal done",type:"beam",w:5,stop:[2],why:"PR2 reads 705 against 750",catch:1},
+  {id:"3108",c:"Fen Lane Logistics",a:"PE1",s:"site",note:"Coat 2 Thu",type:"beam",w:8},
+  {id:"3111",c:"Mill Yard",a:"MK9",s:"site",note:"Level 1 fire stopping",type:"seal",w:8},
+  {id:"3104",c:"Northgate House",a:"IP1",s:"cert",note:"Pack in progress",type:"seal",w:9},
+  {id:"3101",c:"Elm Park Sports Hall",a:"CO4",s:"cert",note:"Pack ready",type:"beam",w:6},
+  {id:"3097",c:"Market Street Hotel",a:"LS1",s:"inv",note:"Final account sent",type:"seal",w:7}
+ ],
+ names:{beam:["Beam B1","Beam B2","Beam B3","Column C1","Column C2","Beam B4","Beam B5","Column C3"],seal:["L3 riser 01","L3 riser 02","L3 corridor 03","L3 corridor 04","L3 plant 05","L3 plant 06","L3 riser 07","L3 riser 08","L3 corridor 09","L3 corridor 10","L3 plant 11","L3 plant 12"]},
+ unitHead:{beam:"Steel members",seal:"Penetration seals"},
+ checks:[["Conditions inside product limits",0],["Every reading at or above target",1],["A photo for every coat and seal",2],["Product batch logged",null],["Site manager told the date",null]],
+ catches:[
+  {h:"Booked for Tuesday. Forecast says no.",p:"Coat 1 at Kingsmead is Tuesday. Humidity runs to 91% and the steel sits under 2°C above dew point.",fix:"Flagged a week out, before the crew travels. Pick a day inside the limits and the site manager gets the new date."},
+  {h:"Top seal on. One beam short.",p:"Riverside, plant room. PR2 reads 705 microns against a 750 target.",fix:"Flagged the day it's logged, while the crew is still on site. An extra coat goes on before they leave."},
+  {h:"Seals done. Photos missing.",p:"Station Quarter, level 3. Twelve seals fitted, six with no photo. Nobody notices until the certificate pack is due.",fix:"The project can't move to inspection until every seal has its photo. The crew gets the list while they're still on the floor."}
+ ],
+ weeks:[["Wk 1",14,3],["Wk 2",16,2],["Wk 3",12,3],["Wk 4",18,2],["Wk 5",15,1],["Wk 6",17,2],["Wk 7",19,1],["Wk 8",16,1]],
+ small:[["11","live projects this week"],["4","visits moved before the crew set off"],["0","seals without a photo at inspection"]],
+ qs:["How does the evidence for each project certificate come together today, and who pulls it together?","Which visits get lost to the conditions, and how far ahead do you know?","Photos from site: where do they end up, and who sorts them?"]
+};
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+$("for").textContent=D.forWho;$("foot").textContent=D.foot;$("reveal").textContent=D.reveal;
+$("bigL").textContent=D.bigLabel;$("figLabel").setAttribute("aria-label",D.chartTitle);
+const st8=(j,n)=>j.stop&&j.stop.includes(n)?"stop":(j.wait==="all"||(Array.isArray(j.wait)&&j.wait.includes(n))?"wait":"ok");
+$("jobBoard").innerHTML=D.stages.map(st=>{
+  if(st.ask)return `<div class="lane ask"><h3>${esc(st.n)}?</h3><p>${esc(st.ask)}</p></div>`;
+  const js=D.jobs.filter(j=>j.s===st.k);
+  return `<div class="lane"><h3>${esc(st.n)}<span>${js.length}</span></h3>${js.map(j=>`<button class="job${j.catch!==undefined?" hot":""}" data-id="${esc(j.id)}" aria-label="Open project ${esc(j.id)}, ${esc(j.c)}"><b>${esc(j.c)}, ${esc(j.a)}</b><small>Project ${esc(j.id)}, ${esc(j.note)}</small><span class="units" aria-hidden="true">${Array.from({length:j.w},(_,i)=>`<span class="u ${j.type} ${st8(j,i+1)}"></span>`).join("")}</span>${j.why?`<span class="why">${esc(j.why)}</span>`:""}</button>`).join("")}</div>`;
+}).join("");
+const drawer=$("drawer");let lastFocus=null;
+function openJob(id){
+  const j=D.jobs.find(x=>x.id===id);if(!j)return;
+  document.querySelectorAll(".job.pick").forEach(e=>e.classList.remove("pick"));
+  const card=document.querySelector(`.job[data-id="${CSS.escape(id)}"]`);if(card){card.classList.add("pick");card.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"})}
+  const st=D.stages.find(s=>s.k===j.s),label={ok:"On track",wait:"Waiting",stop:"Stopped"},nm=D.names[j.type];
+  const rows=Array.from({length:j.w},(_,i)=>{const s=st8(j,i+1);return `<div class="row"><span class="u ${j.type} ${s}" aria-hidden="true"></span><span>${esc(nm[i%nm.length])}</span><em class="${s}">${label[s]}</em></div>`}).join("");
+  const pass=k=>k===null?true:j.catch!==k;
+  const c=j.catch!==undefined?D.catches[j.catch]:null;
+  drawer.innerHTML=`<button class="close" id="close">Close</button><h2>${esc(j.c)}, ${esc(j.a)}</h2><p class="meta">Project ${esc(j.id)}. ${esc(st.n)}. ${esc(j.note)}.</p><h3>${esc(D.unitHead[j.type])}</h3>${rows}<h3>Before it moves on</h3>${D.checks.map(k=>`<div class="check${pass(k[1])?"":" no"}"><span aria-hidden="true">${pass(k[1])?"✓":"!"}</span><span>${esc(k[0])}</span></div>`).join("")}${c?`<div class="fix"><b>${esc(c.h)}</b> ${esc(c.fix)}</div>`:""}`;
+  lastFocus=document.activeElement;drawer.classList.add("open");drawer.setAttribute("aria-hidden","false");$("close").focus();$("close").addEventListener("click",closeJob);
+}
+function closeJob(){drawer.classList.remove("open");drawer.setAttribute("aria-hidden","true");document.querySelectorAll(".job.pick").forEach(e=>e.classList.remove("pick"));if(lastFocus)lastFocus.focus()}
+$("jobBoard").addEventListener("click",e=>{const b=e.target.closest(".job");if(b)openJob(b.dataset.id)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&drawer.classList.contains("open"))closeJob()});
+$("catchList").innerHTML=D.catches.map((c,i)=>`<button class="catch" data-i="${i}" aria-pressed="false"><h3>${esc(c.h)}</h3><p>${esc(c.p)}</p></button>`).join("");
+$("catchList").addEventListener("click",e=>{const b=e.target.closest(".catch");if(!b)return;document.querySelectorAll(".catch").forEach(x=>x.setAttribute("aria-pressed",x===b));const j=D.jobs.find(x=>x.catch===+b.dataset.i);if(j)openJob(j.id)});
+const tot=D.weeks.reduce((s,w)=>s+w[1]+w[2],0),first=D.weeks.reduce((s,w)=>s+w[1],0);
+$("bigV").textContent=Math.round(first/tot*100)+"%";
+$("smallNums").innerHTML=D.small.map(s=>`<li><b>${esc(s[0])}</b>${esc(s[1])}</li>`).join("");
+const svg=$("chart");
+const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const col=v=>{const p=document.createElement("span");p.style.color=`var(${v})`;document.body.appendChild(p);const c=getComputedStyle(p).color;p.remove();return c},g=col("--ok"),r=col("--red"),sf=col("--soft");
+  const narrow=W<520,pl=30,pr=12,pt=56,pb=32,cw=(W-pl-pr)/D.weeks.length,max=Math.max(...D.weeks.map(w=>w[1]+w[2]))+1,y=v=>pt+(H-pt-pb)*(1-v/max);
+  let s=`<text x="${pl}" y="22" font-size="15" font-weight="600" fill="${sf}">${esc(D.chartTitle)}</text><rect x="${pl}" y="34" width="12" height="12" rx="2" fill="${g}"/><text x="${pl+18}" y="44" font-size="13" fill="${sf}">${esc(D.goodLabel)}</text><rect x="${pl+170}" y="34" width="12" height="12" rx="2" fill="${r}"/><text x="${pl+188}" y="44" font-size="13" fill="${sf}">${esc(D.badLabel)}</text>`;
+  D.weeks.forEach((w,i)=>{const x=pl+i*cw+cw*.18,bw=cw*.64;s+=`<rect x="${x}" y="${y(w[1])}" width="${bw}" height="${y(0)-y(w[1])}" rx="3" fill="${g}"/>`;if(w[2])s+=`<rect x="${x}" y="${y(w[1]+w[2])}" width="${bw}" height="${y(w[1])-y(w[1]+w[2])-2}" rx="3" fill="${r}"/>`;if(!narrow||i%2===0)s+=`<text x="${x+bw/2}" y="${H-10}" font-size="12" text-anchor="middle" fill="${sf}">${esc(w[0])}</text>`});
+  svg.innerHTML=s};
+const ro=new ResizeObserver(draw);ro.observe(svg);
+$("qs").innerHTML=D.qs.map(q=>`<li>${esc(q)}</li>`).join("");
+$("cta").addEventListener("click",()=>{$("reveal").hidden=false});
+$("steps").innerHTML=D.steps.map((s,i)=>`<li><button data-i="${i}"><i>${i+1}</i><span class="t">${esc(s.t)}</span></button></li>`).join("");
+let cur=0;
+function go(i,push){
+  cur=Math.max(0,Math.min(D.steps.length-1,i));const s=D.steps[cur];
+  $("h").textContent=s.h;$("sub").textContent=s.sub;
+  document.querySelectorAll("#steps button").forEach((b,k)=>{if(k===cur)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current");b.classList.toggle("done",k<cur)});
+  $("boardWrap").hidden=cur>1;$("catchList").hidden=cur!==1;document.body.classList.toggle("catching",cur===1);
+  $("numWrap").hidden=cur!==2;$("turnWrap").hidden=cur!==3;
+  $("back").disabled=cur===0;$("next").hidden=!s.next;$("next").textContent=s.next;
+  if(cur!==1)document.querySelectorAll(".catch").forEach(x=>x.setAttribute("aria-pressed","false"));
+  closeJob();if(cur===2)requestAnimationFrame(draw);
+  if(push&&location.hash!=="#"+s.id)history.replaceState(null,"","#"+s.id);
+  window.scrollTo({top:0});
+}
+$("steps").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(+b.dataset.i,true)});
+$("next").addEventListener("click",()=>go(cur+1,true));$("back").addEventListener("click",()=>go(cur-1,true));
+document.addEventListener("keydown",e=>{if(drawer.classList.contains("open"))return;if(e.key==="ArrowRight")go(cur+1,true);if(e.key==="ArrowLeft")go(cur-1,true)});
+const fromHash=()=>{const k=D.steps.findIndex(s=>"#"+s.id===location.hash);go(k<0?0:k,false)};
+window.addEventListener("hashchange",fromHash);fromHash();
+}
+</script>
+</body>
+</html>
