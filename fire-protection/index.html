@@ -81,7 +81,6 @@ body.catching .job:not(.hot){opacity:.35}.job.hot{border:2px solid var(--red)}.j
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px max(4vw,16px);z-index:10}
 .bar button{min-height:48px;padding:0 20px;border-radius:6px;font-weight:600;font-size:16px}
 .back{background:var(--card);color:var(--ink);border:1px solid var(--rule)}.next{background:#1F35D6;color:#fff;border:0}.bar button[disabled]{visibility:hidden}
-.foot{padding:28px max(4vw,16px) 0;font-size:13px;color:var(--soft);max-width:900px}
 [hidden]{display:none!important}
 @media(max-width:820px){.head,.numbers,.turn{grid-template-columns:minmax(0,1fr)}.catches{grid-template-columns:minmax(0,1fr)}.steps span.t{display:none}.steps button[aria-current=step] span.t{display:inline}.mast span{display:none}}
 @media(max-width:600px){.drawer{top:auto;width:100%;max-height:82vh;border-radius:16px 16px 0 0;transform:translateY(105%)}.drawer.open{transform:none}}
@@ -117,7 +116,6 @@ body.catching .job:not(.hot){opacity:.35}.job.hot{border:2px solid var(--red)}.j
       </div>
     </div>
   </div>
-  <p class="foot" id="foot"></p>
 </main>
 <aside class="drawer" id="drawer" aria-label="Project detail" aria-hidden="true"></aside>
 <nav class="bar"><button class="back" id="back">Back</button><button class="next" id="next">Next</button></nav>
@@ -128,7 +126,6 @@ const D={
  bigLabel:"of areas signed off first time",
  chartTitle:"Areas inspected each week",goodLabel:"Signed off first time",badLabel:"Needed a return visit",
  reveal:"Reply to Michael or Phil at Triworks, or pick a time at triworksb2b.com/contact.",
- foot:"Built by Triworks on the job board we run for a joinery workshop in the South East. Every project, name and number on this page is made up.",
  steps:[
   {id:"board",t:"Every project",h:"Every project. One board.",sub:"Survey to final account on one screen. Each project shows its steel and its seals. Green is on track. Red needs you.",next:"See what it catches"},
   {id:"catches",t:"Caught early",h:"Caught a week out. Not on site.",sub:"Three projects this week that would have gone wrong. Tap one to see it on the board.",next:"See your Monday number"},
@@ -167,7 +164,7 @@ const D={
 };
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-$("for").textContent=D.forWho;$("foot").textContent=D.foot;$("reveal").textContent=D.reveal;
+$("for").textContent=D.forWho;$("reveal").textContent=D.reveal;
 $("bigL").textContent=D.bigLabel;$("figLabel").setAttribute("aria-label",D.chartTitle);
 const st8=(j,n)=>j.stop&&j.stop.includes(n)?"stop":(j.wait==="all"||(Array.isArray(j.wait)&&j.wait.includes(n))?"wait":"ok");
 $("jobBoard").innerHTML=D.stages.map(st=>{
